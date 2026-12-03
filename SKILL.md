@@ -1,6 +1,6 @@
 ---
 name: ctyun-cli
-description: "天翼云 CLI 工具（ctyun-cli）—— 查询与运维天翼云/China Telecom Cloud 资源的命令行，覆盖 ECS 云主机、VPC 网络与 EIP、EBS 云硬盘、ELB 负载均衡、CCE 容器集群、Redis 缓存、MySQL、Kafka、监控指标与告警、账务账单与消费、IAM 企业项目、APM 应用性能、LTS 日志检索、ZOS 对象存储、SFS/OceanFS 存储、DPS 物理机、Aone 加速、MSE 微服务、CDA 云专线、CFW 云防火墙、SWR 容器镜像等 31+ 服务模块、1,132+ API、1,080+ 命令。当用户要查询/巡检/盘点/排查天翼云资源，要查云主机、VPC、弹性公网 IP、云硬盘、负载均衡、容器集群、Redis 实例、监控告警、账单消费、企业项目、日志、对象存储、云专线、防火墙、镜像，或要把天翼云数据批量导出为 JSON/表格做二次处理时使用。"
+description: "天翼云 CLI 工具（ctyun-cli）—— 查询与运维天翼云/China Telecom Cloud 资源的命令行，覆盖 ECS 云主机、VPC 网络与 EIP、EBS 云硬盘、ELB 负载均衡、CCE 容器集群、Redis 缓存、MySQL、Kafka、监控指标与告警、账务账单与消费、IAM 企业项目、APM 应用性能、LTS 日志检索、ZOS 对象存储、SFS/OceanFS 存储、DPS 物理机、Aone 加速、MSE 微服务、CDA 云专线、CFW 云防火墙、SWR 容器镜像等 31+ 服务模块、1,137+ API、1,085+ 命令。当用户要查询/巡检/盘点/排查天翼云资源，要查云主机、VPC、弹性公网 IP、云硬盘、负载均衡、容器集群、Redis 实例、监控告警、账单消费、企业项目、日志、对象存储、云专线、防火墙、镜像，或要把天翼云数据批量导出为 JSON/表格做二次处理时使用。"
 homepage: https://github.com/fengyucn/ctyun-cli
 pypi: https://pypi.org/project/ctyun-cli/
 metadata: {"clawdbot":{"emoji":"☁️","requires":{"bins":["ctyun-cli"]},"install":[{"id":"pip","kind":"pip","package":"ctyun-cli","bins":["ctyun-cli"],"label":"Install ctyun-cli (pip)"}]}}
@@ -10,7 +10,7 @@ metadata: {"clawdbot":{"emoji":"☁️","requires":{"bins":["ctyun-cli"]},"insta
 
 天翼云 CLI 工具，功能强大的企业级命令行工具，帮助您轻松管理天翼云资源。支持云服务器(ECS)、监控告警、安全防护、Redis分布式缓存、弹性负载均衡(ELB)、容器引擎(CCE)、VPC网络、费用查询等核心功能。
 
-**规模统计：** 71,000+行代码，1,132+个API，1,080+个命令，31+大服务模块
+**规模统计：** 71,000+行代码，1,137+个API，1,085+个命令，31+大服务模块
 
 ## 阅读路径
 
@@ -1232,6 +1232,28 @@ ctyun-cli iam get-project --project-id PROJECT_ID
 ctyun-cli iam list-resources
 ```
 
+### 授权管理与项目状态（写操作）
+```bash
+# 用户/用户组授权信息分页查询（表格含范围明细；输出里的 privilegeId 用于取消企业项目授权）
+ctyun-cli iam query-subject-policies --auth-subject-id USER_ID \
+  [--auth-subject-type USER|USER_GROUP|DELEGATE] [--policy-type CUSTOM|SYSTEM] \
+  [--policy-attribute GLOBAL|RESOURCE_POOL|ENTERPRISE_PROJECT] [--auth-type IAM|ENTERPRISE_PROJECT]
+
+# 解除授权（写）
+ctyun-cli iam cancel-subject-policy --policy-id POLICY_ID --auth-subject-id USER_ID \
+  --type GLOBAL|RESOURCE_POOL|ENTERPRISE_PROJECT --auth-subject-type USER|USER_GROUP|DELEGATE
+
+# 为用户授权企业项目策略（写，策略ID逗号分隔，成功后回显 privilegeId）
+ctyun-cli iam set-user-ep-policy --user-id USER_ID --project-id PROJECT_ID --policy-ids POLICY_ID_1,POLICY_ID_2
+
+# 取消企业项目授权（写，privilegeId 来自 query-subject-policies）
+ctyun-cli iam cancel-ep-policy --privilege-ids PRIV_ID_1,PRIV_ID_2
+
+# 更新企业项目状态（写，1启用 / 2禁用 / 3删除）
+ctyun-cli iam update-project-status --project-id PROJECT_ID --status 2
+```
+> 这 5 个命令含写操作，成功按 statusCode 800 判定，失败退出码 1。
+
 ## 服务器安全卫士
 
 ### 查看使用示例
@@ -2064,13 +2086,14 @@ ctyun-cli mse create-price --engine-type nacos --cycle-type 3 --cycle-cnt 1 --au
 
 ## 版本信息
 
-- **当前版本**: v1.33.4 (2026-11-06)
+- **当前版本**: v1.33.5 (2026-12-03)
 - **开源协议**: MIT
 - **Python 要求**: Python 3.8+
-- **API 覆盖**: 1,132+ 个 API
-- **命令数量**: 1,080+ 个命令
+- **API 覆盖**: 1,137+ 个 API
+- **命令数量**: 1,085+ 个命令
 - **服务模块**: 31+ 大服务模块
 - **最新功能**:
+  - 🆕 **IAM 新增授权管理与项目状态命令**（v1.33.5）：`query-subject-policies`（授权分页查询，输出 privilegeId）、`cancel-subject-policy`（解除授权）、`set-user-ep-policy`（企业项目授权）、`cancel-ep-policy`（取消企业项目授权）、`update-project-status`（1启用/2禁用/3删除）；IAM 首次引入写操作，成功按 statusCode 800 判定
   - 🆕 **ELB 补齐访问控制策略组管理**（v1.33.4）：`create-access-control` / `update-access-control` / `delete-access-control`（`/v4/elb/*-access-control`），clientToken 不传自动生成；更新时 sourceIps 单次最多 10 条
   - 🆕 **Aone 新增 `access-control-modify`**（v1.33.3）：按 `rule_id` 修改访问控制策略并设置 `priority`（`POST /ctapi/v1/accessControlConf/updateAccessControl`），规则 JSON 原样透传
   - 🆕 **Aone 新增 `manage-domain`**（v1.33.2）：边缘云版产品（010/011/020）按域名停用/启用/删除（`POST /ctapi/v1/accessone/domain/manage`）；与 `change-domain-status`（009/024，支持无域名接入）是两个接口；状态流转须为 启用→停用→删除
